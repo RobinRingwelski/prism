@@ -1,6 +1,9 @@
 # Local-only notes for Claude
 CLAUDE.md
 
+# Editor / IDE files (CLion)
+.idea/
+
 # Build output
 build/
 *.o
