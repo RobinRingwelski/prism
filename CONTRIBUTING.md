@@ -26,7 +26,8 @@ feature/<short-description>  ──PR──▶  dev  ──PR──▶  main
 ## Pull requests
 
 - Open the PR against `dev`.
-- The description says what changed and how it was tested, and closes its issue(s):
+- GitHub pre-fills the description from `.github/pull_request_template.md`: fill in
+  what was done, what changed and how it was tested, and link the issue(s):
 
   ```
   Closes #2
