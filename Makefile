@@ -17,7 +17,16 @@ CFLAGS  := $(TARGET) -ffreestanding -nostdlib -mgeneral-regs-only -mstrict-align
 ASFLAGS := $(TARGET) -g
 LDFLAGS := -T linker.ld --image-base=0x80000 -nostdlib
 
-SRC_C   := $(wildcard src/*.c)
+# Creating/deleting the build folder differs between Windows and Linux (CI).
+ifeq ($(OS),Windows_NT)
+MKDIR_BUILD := powershell -NoProfile -Command "New-Item -ItemType Directory -Force build | Out-Null"
+RM_BUILD    := powershell -NoProfile -Command "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue build"
+else
+MKDIR_BUILD := mkdir -p build
+RM_BUILD    := rm -rf build
+endif
+
+SRC_C   :=$(wildcard src/*.c)
 SRC_S   := $(wildcard src/*.S)
 OBJS    := $(patsubst src/%.S,build/%.S.o,$(SRC_S)) \
            $(patsubst src/%.c,build/%.c.o,$(SRC_C))
@@ -37,12 +46,12 @@ build/%.c.o: src/%.c | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build:
-	powershell -NoProfile -Command "New-Item -ItemType Directory -Force build | Out-Null"
+	$(MKDIR_BUILD)
 
 run: build/kernel8.img
 	qemu-system-aarch64 -M raspi3b -kernel build/kernel8.img -serial mon:stdio -display none
 
 clean:
-	powershell -NoProfile -Command "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue build"
+	$(RM_BUILD)
 
 .PHONY: all run clean
